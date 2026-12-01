@@ -4,7 +4,9 @@
 # Node and Vite
 /node_modules
 /.vite
-/database/seeders/data/
+
+# Local-only seeders and their data
+/database/seeders/
 
 # Vite build output and dev server hot file
 /public/build

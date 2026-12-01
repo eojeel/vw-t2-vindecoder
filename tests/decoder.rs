@@ -1,7 +1,7 @@
 use app::actions::decode_vin;
 use app::models::{ModelEngineGearbox, Transmission, Vin};
-use app::seeders;
 use app::support::plate;
+use laravel::db::{self, values};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
@@ -57,13 +57,32 @@ async fn a_vin_decodes_without_any_reference_data(_app: Application) -> laravel:
 }
 
 #[laravel::test]
-async fn a_vin_decodes_against_the_reference_codes(app: Application) -> laravel::Result<()> {
-    app.seed(seeders::colors).await;
-    app.seed(seeders::mcodes).await;
-    app.seed(seeders::paint_codes).await;
-    app.seed(seeders::interior_codes).await;
-    app.seed(seeders::export_destinations).await;
-    app.seed(seeders::model_engine_gearboxes).await;
+async fn a_vin_decodes_against_the_reference_codes(_app: Application) -> laravel::Result<()> {
+    db::table("mcodes")
+        .insert([
+            values! { code: 100, description: "Without VW logo on front" },
+            values! { code: 161, description: "Seats with mountings for headrest" },
+            values! { code: 999, description: "Not on this plate" },
+        ])
+        .await?;
+    db::table("paint_codes")
+        .insert(values! { plate_code: "J6J6", color_code: "L53H" })
+        .await?;
+    db::table("interior_codes")
+        .insert(values! { code: "51", material: "leatherette" })
+        .await?;
+    db::table("export_destinations")
+        .insert(values! { code: "OR", export: "Austria(Österreich)" })
+        .await?;
+    db::table("model_engine_gearboxes")
+        .insert(values! {
+            model_id: 211,
+            sale_code: 1,
+            model_description: "Delivery van",
+            engine_spec: "51 (70)",
+            transmission_type: "M",
+        })
+        .await?;
     let vin = plate_vin().await?;
 
     let results = decode_vin(&vin).await?;
