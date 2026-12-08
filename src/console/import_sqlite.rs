@@ -1,7 +1,6 @@
 use laravel::config::database::ConnectionConfig;
 use laravel::console::{Console, command};
-use laravel::db::sqlx::AssertSqlSafe;
-use laravel::db::{self, AnyRow, Value, Values};
+use laravel::db::{self, AssertSqlSafe, Row, Value, Values};
 
 const TABLES: [&str; 9] = [
     "colors",
@@ -77,7 +76,7 @@ async fn import_sqlite(
     Ok(0)
 }
 
-fn values(row: &AnyRow) -> laravel::Result<Values> {
+fn values(row: &Row) -> laravel::Result<Values> {
     row.column_names()
         .into_iter()
         .try_fold(Values::new(), |values, column| {
